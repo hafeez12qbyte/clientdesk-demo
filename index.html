@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClientDesk — CRM for Small Teams</title>
+<meta name="description" content="ClientDesk is a small-team CRM concept: sales pipeline kanban, contacts, tasks and revenue reporting — every total calculated live from your deals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fa; --panel:#fff; --ink:#131a29; --muted:#5b6a84; --faint:#8b96ab;
+  --line:#e2e7f0; --line-2:#edf0f6;
+  --blue:#2563eb; --blue-2:#1d4ed8; --blue-soft:#e6eefc;
+  --green:#0e9f6e; --green-soft:#e5f6ef; --amber:#b45309; --amber-soft:#fdf1e0; --red:#dc2626; --red-soft:#fdeaea; --vio:#6d28d9; --vio-soft:#f1eafd;
+  --side:#101828; --side-2:#1a2438; --side-ink:#c3cbdd; --side-mut:#77839c;
+  --r:15px; --r-s:10px; --sh-s:0 6px 18px rgba(16,24,40,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.58;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:'Sora',sans-serif;line-height:1.15}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;font-weight:700;font-size:14.5px;border:1.5px solid transparent;transition:background .15s,box-shadow .15s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--blue-2);box-shadow:0 10px 22px rgba(37,99,235,.28)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm{padding:7px 14px;font-size:13px;border-radius:8px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
+.pill.g{background:var(--green-soft);color:var(--green)}.pill.a{background:var(--amber-soft);color:var(--amber)}.pill.b{background:var(--blue-soft);color:var(--blue)}.pill.v{background:var(--vio-soft);color:var(--vio)}.pill.r{background:var(--red-soft);color:var(--red)}.pill.n{background:#eef1f7;color:var(--muted)}
+
+.app{display:grid;grid-template-columns:242px 1fr;min-height:100vh}
+.sidebar{background:var(--side);color:var(--side-ink);padding:22px 15px;display:flex;flex-direction:column;gap:5px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Sora';font-weight:800;font-size:20px;color:#fff;text-decoration:none;margin:2px 8px 22px}
+.logo .mark{width:33px;height:33px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff;flex:none}
+.snav{display:grid;gap:3px}
+.snav button{display:flex;align-items:center;gap:11px;background:none;border:0;color:var(--side-ink);font-size:14.5px;font-weight:600;padding:10px 12px;border-radius:9px;text-align:left;width:100%}
+.snav button:hover{background:var(--side-2)}
+.snav button.on{background:var(--blue);color:#fff}
+.snav button .cnt{margin-left:auto;background:var(--side-2);border-radius:99px;padding:0 9px;font-size:12px}
+.snav button.on .cnt{background:rgba(255,255,255,.22)}
+.side-foot{margin-top:auto;border-top:1px solid var(--side-2);padding-top:14px}
+.user-chip{display:flex;gap:11px;align-items:center;padding:4px 8px}
+.avatar{width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#6d28d9);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.user-chip .u-name{color:#fff;font-weight:700;font-size:13.5px;line-height:1.25}
+.user-chip .u-mail{font-size:11.5px;color:var(--side-mut)}
+.main{padding:26px 28px 60px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.topbar h2{font-size:25px}
+.topbar .sub{color:var(--muted);font-size:14px;margin-top:2px}
+.page{display:none}.page.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:16px}
+@media(max-width:1080px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:19px 20px}
+.kpi .k{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-family:'Sora';font-size:29px;font-weight:800;margin-top:5px}
+.kpi .d{font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:15px}
+@media(max-width:1080px){.grid-2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:21px 22px}
+.card h3{font-size:16px;margin-bottom:3px}
+.card .csub{color:var(--muted);font-size:13px;margin-bottom:15px}
+.bars{display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar-col .bar{width:100%;max-width:52px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#3b82f6,#2563eb);min-height:4px}
+.bar-col .bar.cur{background:linear-gradient(180deg,#34d399,#0e9f6e)}
+.bar-col .bl{font-size:12px;color:var(--muted);font-weight:600}
+.bar-col .bv{font-size:12px;font-weight:700}
+.act{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:14px}
+.act:last-child{border-bottom:0}
+.act .dot{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-top:7px;flex:none}
+.act .when{color:var(--faint);font-size:12.5px;white-space:nowrap;margin-left:auto}
+
+/* pipeline */
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:start}
+@media(max-width:1180px){.board{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.board{grid-template-columns:1fr}}
+.col{background:#eceff5;border-radius:14px;padding:12px;min-height:180px}
+.col h4{font-family:'Sora';font-size:13px;display:flex;justify-content:space-between;align-items:center;margin:2px 3px 4px}
+.col .ctot{font-size:12.5px;color:var(--muted);font-weight:600;margin:0 3px 11px}
+.deal{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin-bottom:10px;box-shadow:0 2px 5px rgba(16,24,40,.04)}
+.deal .d-co{font-weight:800;font-size:14.5px}
+.deal .d-t{color:var(--muted);font-size:13px;margin-top:2px}
+.deal .d-row{display:flex;justify-content:space-between;align-items:center;margin-top:11px}
+.deal .d-val{font-family:'Sora';font-weight:800;font-size:16px}
+.deal .d-nav{display:flex;gap:6px;margin-top:11px}
+.deal .d-nav button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:9px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.f-group{margin-bottom:14px}
+.f-group label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.f-group input,.f-group select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:var(--r-s);font-size:14.5px;background:#fbfcfe;color:var(--ink)}
+.f-group input:focus,.f-group select:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+.form-err{display:none;background:var(--red-soft);color:var(--red);border-radius:var(--r-s);padding:10px 13px;font-size:13.5px;font-weight:600;margin-bottom:14px}
+.task{display:flex;gap:13px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px;margin-bottom:11px}
+.task input[type=checkbox]{width:19px;height:19px;margin-top:2px;accent-color:var(--blue);cursor:pointer;flex:none}
+.task.done .t-t{text-decoration:line-through;color:var(--faint)}
+.task .t-t{font-weight:700;font-size:15px}
+.task .t-m{color:var(--muted);font-size:13px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(10,15,26,.55);z-index:90;place-items:center;padding:18px}
+.modal-bg.open{display:grid}
+.modal{background:#fff;border-radius:18px;max-width:500px;width:100%;padding:28px;max-height:90vh;overflow:auto}
+.modal h3{font-size:20px;margin-bottom:5px}
+.modal .msub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 21px;border-radius:11px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:all .3s;z-index:120;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:860px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.main{padding:20px 15px 50px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="logo" href="#"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 4v16"/></svg></span>ClientDesk</a>
+    <nav class="snav" id="snav">
+      <button data-page="dashboard" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+      <button data-page="pipeline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v5h-4z"/></svg>Pipeline<span class="cnt" id="navDeals">–</span></button>
+      <button data-page="contacts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Contacts</button>
+      <button data-page="tasks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tasks<span class="cnt" id="navTasks">–</span></button>
+    </nav>
+    <div class="side-foot"><div class="user-chip"><span class="avatar">H</span><span><span class="u-name">Hafeez Studio</span><br><span class="u-mail">Owner workspace · demo</span></span></div></div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="page on" id="page-dashboard">
+      <div class="topbar"><div><h2>Dashboard</h2><p class="sub">Your whole sales picture — every number below is calculated from the deals on your board.</p></div><button class="btn btn-blue btn-sm" data-adddeal>+ Add deal</button></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Open pipeline</div><div class="v" id="kPipe">–</div><div class="d" id="kPipeSub">–</div></div>
+        <div class="kpi"><div class="k">Won this month</div><div class="v" id="kWon">–</div><div class="d" id="kWonSub">–</div></div>
+        <div class="kpi"><div class="k">Average deal size</div><div class="v" id="kAvg">–</div><div class="d">across all deals</div></div>
+        <div class="kpi"><div class="k">Open tasks</div><div class="v" id="kTasks">–</div><div class="d" id="kTasksSub">–</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Revenue won — last 6 months</h3><p class="csub">The current month (green) is the live total of your Won column.</p><div class="bars" id="revBars"></div></div>
+        <div class="card"><h3>Recent activity</h3><p class="csub">What changed on your board</p><div id="actFeed"></div></div>
+      </div>
+      <div class="card" style="margin-top:15px"><h3>Closing soon</h3><p class="csub">Open deals nearest their close date</p><table><thead><tr><th>Deal</th><th>Company</th><th>Stage</th><th>Close</th><th>Value</th></tr></thead><tbody id="soonTable"></tbody></table></div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="page" id="page-pipeline">
+      <div class="topbar"><div><h2>Sales pipeline</h2><p class="sub">Move deals forward with the arrows. Column totals and dashboard numbers update instantly.</p></div><button class="btn btn-blue btn-sm" data-adddeal>+ Add deal</button></div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="page" id="page-contacts">
+      <div class="topbar"><div><h2>Contacts</h2><p class="sub">Deal counts and values are pulled live from the pipeline.</p></div><button class="btn btn-blue btn-sm" id="addContactBtn">+ Add contact</button></div>
+      <div class="card" style="margin-bottom:15px"><div class="f-group" style="margin:0"><input id="ctSearch" type="text" placeholder="Search by name, company or email…"></div></div>
+      <div class="card"><table><thead><tr><th>Contact</th><th>Company</th><th>Email</th><th>Status</th><th>Deals</th><th>Total value</th></tr></thead><tbody id="ctTable"></tbody></table></div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="page" id="page-tasks">
+      <div class="topbar"><div><h2>Tasks</h2><p class="sub">Follow-ups that keep deals moving. Tick them off — the dashboard counts update.</p></div></div>
+      <div class="card" style="margin-bottom:16px"><form id="taskForm" style="display:grid;grid-template-columns:1fr 190px auto;gap:12px" novalidate>
+        <div class="f-group" style="margin:0"><input id="tkText" type="text" placeholder="e.g. Send contract to Harbor Legal"></div>
+        <div class="f-group" style="margin:0"><select id="tkDue"><option value="0">Due today</option><option value="1">Due tomorrow</option><option value="3">Due in 3 days</option><option value="7">Due in a week</option></select></div>
+        <button class="btn btn-blue" type="submit">Add task</button></form>
+        <div class="form-err" id="tkErr" style="margin-top:12px"></div>
+      </div>
+      <div id="taskList"></div>
+    </section>
+
+    <footer style="color:var(--faint);font-size:13px;margin-top:34px">© 2026 ClientDesk (concept demo). Built by Hafeez Shoukat as a portfolio project, modelled on real CRM briefs posted on Upwork. Fictional businesses and sample data throughout.</footer>
+  </main>
+</div>
+
+<!-- ADD DEAL MODAL -->
+<div class="modal-bg" id="dealModal"><div class="modal">
+  <h3>Add a deal</h3><p class="msub">It lands on the pipeline board straight away.</p>
+  <div class="form-err" id="dlErr"></div>
+  <form id="dealForm" novalidate>
+    <div class="f-group"><label for="dlCompany">Company</label><input id="dlCompany" type="text" placeholder="e.g. Apex Fitness Studio"></div>
+    <div class="f-group"><label for="dlTitle">Deal title</label><input id="dlTitle" type="text" placeholder="e.g. Website redesign"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="f-group"><label for="dlValue">Value (USD)</label><input id="dlValue" type="number" min="1" placeholder="5000"></div>
+      <div class="f-group"><label for="dlStage">Stage</label><select id="dlStage"></select></div>
+    </div>
+    <button class="btn btn-blue" type="submit" style="width:100%;justify-content:center">Add deal</button>
+    <button class="btn btn-ghost" type="button" id="dlCancel" style="width:100%;justify-content:center;margin-top:10px">Cancel</button>
+  </form>
+</div></div>
+
+<!-- ADD CONTACT MODAL -->
+<div class="modal-bg" id="ctModal"><div class="modal">
+  <h3>Add a contact</h3><p class="msub">They will appear in the contacts table immediately.</p>
+  <div class="form-err" id="ctErr"></div>
+  <form id="ctForm" novalidate>
+    <div class="f-group"><label for="ctName">Full name</label><input id="ctName" type="text" placeholder="e.g. Dana Whitfield"></div>
+    <div class="f-group"><label for="ctCompany">Company</label><input id="ctCompany" type="text" placeholder="e.g. Apex Fitness Studio"></div>
+    <div class="f-group"><label for="ctEmail">Email</label><input id="ctEmail" type="email" placeholder="name@company.com"></div>
+    <button class="btn btn-blue" type="submit" style="width:100%;justify-content:center">Add contact</button>
+    <button class="btn btn-ghost" type="button" id="ctCancel" style="width:100%;justify-content:center;margin-top:10px">Cancel</button>
+  </form>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+function money(n){return '$'+n.toLocaleString('en-US');}
+var STAGES=[{id:'lead',label:'New Lead',pill:'n'},{id:'qualified',label:'Qualified',pill:'b'},{id:'proposal',label:'Proposal Sent',pill:'v'},{id:'negotiation',label:'Negotiation',pill:'a'},{id:'won',label:'Won',pill:'g'}];
+function stage(id){for(var i=0;i<STAGES.length;i++)if(STAGES[i].id===id)return STAGES[i];return STAGES[0];}
+var DEALS=[
+ {co:'Apex Fitness Studio',t:'Website redesign',v:6500,st:'negotiation',close:4},
+ {co:'Bloom Bakery Co.',t:'Online ordering system',v:3200,st:'proposal',close:6},
+ {co:'Harbor Legal LLP',t:'Client portal build',v:12000,st:'qualified',close:12},
+ {co:'Sunset Realty Group',t:'Listings website',v:8900,st:'proposal',close:3},
+ {co:'Peak Performance PT',t:'Booking system',v:5400,st:'lead',close:15},
+ {co:'GreenLeaf Landscaping',t:'Website + local SEO',v:4100,st:'lead',close:18},
+ {co:'Metro Dental Care',t:'Website redesign',v:7200,st:'negotiation',close:2},
+ {co:'BlueDoor Interiors',t:'E-commerce store',v:9800,st:'qualified',close:9},
+ {co:'Summit Auto Repair',t:'Booking website',v:4600,st:'won',close:-5},
+ {co:'Lotus Yoga Studio',t:'Class booking page',v:2900,st:'won',close:-9},
+ {co:'Apex Fitness Studio',t:'Member app (phase 2)',v:7800,st:'won',close:-14}];
+var CONTACTS=[
+ {name:'Dana Whitfield',co:'Apex Fitness Studio',email:'dana@apexfitness.com',status:'Customer'},
+ {name:'Marco Ruiz',co:'Bloom Bakery Co.',email:'marco@bloombakery.com',status:'Prospect'},
+ {name:'Sarah Linden',co:'Harbor Legal LLP',email:'s.linden@harborlegal.com',status:'Prospect'},
+ {name:'James O\u2019Neil',co:'Sunset Realty Group',email:'james@sunsetrealty.com',status:'Prospect'},
+ {name:'Priya Nair',co:'Peak Performance PT',email:'priya@peakpt.com',status:'Lead'},
+ {name:'Chris Doyle',co:'GreenLeaf Landscaping',email:'chris@greenleaf.com',status:'Lead'},
+ {name:'Dr. Amy Chen',co:'Metro Dental Care',email:'achen@metrodental.com',status:'Prospect'},
+ {name:'Laura Bianchi',co:'BlueDoor Interiors',email:'laura@bluedoor.com',status:'Prospect'}];
+var TASKS=[
+ {t:'Follow up on Metro Dental contract',m:'Deal: Website redesign · $7,200',due:0,done:false},
+ {t:'Send revised proposal to Bloom Bakery',m:'Deal: Online ordering system · $3,200',due:0,done:false},
+ {t:'Call Harbor Legal about portal scope',m:'Deal: Client portal build · $12,000',due:1,done:false},
+ {t:'Prepare Apex member-app kickoff',m:'Deal: Member app (phase 2) · $7,800',due:3,done:false},
+ {t:'Send welcome pack to Lotus Yoga',m:'Deal: Class booking page · $2,900',due:-2,done:true}];
+var HISTORY=[8200,9600,7400,11800,13500]; /* Jun–Oct won revenue (history) */
+var MON=['Jun','Jul','Aug','Sep','Oct','Nov'];
+var ACT=[
+ {txt:'<b>Metro Dental Care</b> moved to Negotiation',when:'2h ago'},
+ {txt:'New deal created: <b>Harbor Legal LLP</b> — Client portal build ($12,000)',when:'Yesterday'},
+ {txt:'<b>Summit Auto Repair</b> marked Won — $4,600',when:'5 days ago'},
+ {txt:'Proposal sent to <b>Bloom Bakery Co.</b>',when:'1 week ago'}];
+function openDeals(){return DEALS.filter(function(d){return d.st!=='won';});}
+function wonDeals(){return DEALS.filter(function(d){return d.st==='won';});}
+function sum(ds){return ds.reduce(function(a,d){return a+d.v;},0);}
+function logAct(txt){ACT.unshift({txt:txt,when:'Just now'});}
+
+/* nav */
+function showPage(pg){document.querySelectorAll('.page').forEach(function(el){el.classList.remove('on');});$('page-'+pg).classList.add('on');document.querySelectorAll('#snav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-page')===pg);});window.scrollTo(0,0);}
+document.querySelectorAll('#snav button').forEach(function(b){b.addEventListener('click',function(){showPage(b.getAttribute('data-page'));});});
+
+/* dashboard */
+function renderDash(){
+  var open=openDeals(),won=wonDeals();
+  $('kPipe').textContent=money(sum(open));$('kPipeSub').textContent=open.length+' open deals across 4 stages';
+  $('kWon').textContent=money(sum(won));$('kWonSub').textContent=won.length+' deals won this month';
+  $('kAvg').textContent=money(Math.round(sum(DEALS)/DEALS.length));
+  var ot=TASKS.filter(function(t){return !t.done;}).length;
+  $('kTasks').textContent=ot;$('kTasksSub').textContent=TASKS.filter(function(t){return !t.done&&t.due<=0;}).length+' due today';
+  $('navDeals').textContent=DEALS.length;$('navTasks').textContent=ot;
+  var vals=HISTORY.concat([sum(won)]);var mx=Math.max.apply(null,vals);
+  $('revBars').innerHTML=vals.map(function(v,i){var cur=i===vals.length-1;return '<div class="bar-col"><span class="bv">'+(v>=1000?('$'+(v/1000).toFixed(1).replace('.0','')+'k'):'$'+v)+'</span><div class="bar'+(cur?' cur':'')+'" style="height:'+Math.max(4,Math.round(v/mx*118))+'px"></div><span class="bl">'+MON[i]+(cur?' (live)':'')+'</span></div>';}).join('');
+  $('actFeed').innerHTML=ACT.slice(0,5).map(function(a){return '<div class="act"><span class="dot"></span><span>'+a.txt+'</span><span class="when">'+a.when+'</span></div>';}).join('');
+  var soon=open.slice().sort(function(a,b){return a.close-b.close;}).slice(0,4);
+  $('soonTable').innerHTML=soon.map(function(d){return '<tr><td style="font-weight:700">'+d.t+'</td><td>'+d.co+'</td><td><span class="pill '+stage(d.st).pill+'">'+stage(d.st).label+'</span></td><td>'+(d.close===0?'Today':d.close===1?'Tomorrow':'In '+d.close+' days')+'</td><td style="font-weight:700">'+money(d.v)+'</td></tr>';}).join('');}
+
+/* pipeline */
+function renderBoard(){
+  $('board').innerHTML=STAGES.map(function(s){
+    var ds=DEALS.filter(function(d){return d.st===s.id;});
+    return '<div class="col"><h4>'+s.label+'<span class="pill '+s.pill+'">'+ds.length+'</span></h4><p class="ctot">'+money(sum(ds))+' total</p>'+(ds.length?ds.map(function(d){return dealCard(d);}).join(''):'<p style="color:var(--faint);font-size:13px;padding:2px 3px">No deals here yet.</p>')+'</div>';}).join('');
+  document.querySelectorAll('[data-move]').forEach(function(b){b.addEventListener('click',function(){var parts=b.getAttribute('data-move').split(':');moveDeal(parseInt(parts[0],10),parseInt(parts[1],10));});});}
+function dealCard(d){var i=DEALS.indexOf(d);var si=STAGES.indexOf(stage(d.st));
+  var nav='';
+  if(si>0)nav+='<button class="btn btn-ghost btn-sm" data-move="'+i+':-1">← Back</button>';
+  if(si<STAGES.length-1)nav+='<button class="btn btn-blue btn-sm" data-move="'+i+':1">'+(STAGES[si+1].id==='won'?'Mark won ✓':'Move →')+'</button>';
+  if(si===STAGES.length-1)nav='<span class="pill g">Won · '+money(d.v)+'</span>';
+  return '<article class="deal"><div class="d-co">'+d.co+'</div><div class="d-t">'+d.t+'</div><div class="d-row"><span class="d-val">'+money(d.v)+'</span><span style="color:var(--faint);font-size:12.5px">'+(d.close>=0?('closes in '+d.close+'d'):'closed')+'</span></div><div class="d-nav">'+nav+'</div></article>';}
+function moveDeal(i,dir){var d=DEALS[i];var si=STAGES.indexOf(stage(d.st));var ni=si+dir;if(ni<0||ni>=STAGES.length)return;
+  d.st=STAGES[ni].id;
+  if(STAGES[ni].id==='won'){d.close=-1;logAct('<b>'+d.co+'</b> marked Won — '+money(d.v));toast('Deal won: '+d.co+' — '+money(d.v)+'. Dashboard updated.');}
+  else{logAct('<b>'+d.co+'</b> moved to '+STAGES[ni].label);toast(d.co+' → '+STAGES[ni].label+'.');}
+  renderAll();}
+
+/* contacts */
+function renderContacts(){
+  var q=($('ctSearch').value||'').toLowerCase();
+  var rows=CONTACTS.filter(function(c){return (c.name+' '+c.co+' '+c.email).toLowerCase().indexOf(q)>-1;});
+  $('ctTable').innerHTML=rows.length?rows.map(function(c){
+    var ds=DEALS.filter(function(d){return d.co===c.co;});
+    var stPill=c.status==='Customer'?'g':c.status==='Prospect'?'b':'n';
+    return '<tr><td><span style="display:flex;gap:11px;align-items:center"><span class="avatar" style="width:32px;height:32px;font-size:12px">'+c.name.split(' ').map(function(w){return w.charAt(0);}).join('').slice(0,2)+'</span><b>'+c.name+'</b></span></td><td>'+c.co+'</td><td style="color:var(--muted)">'+c.email+'</td><td><span class="pill '+stPill+'">'+c.status+'</span></td><td>'+ds.length+'</td><td style="font-weight:700">'+money(sum(ds))+'</td></tr>';}).join(''):'<tr><td colspan="6" style="color:var(--muted)">No contacts match that search.</td></tr>';}
+$('ctSearch').addEventListener('input',renderContacts);
+
+/* tasks */
+function dueLabel(d){return d<0?'Overdue':d===0?'Due today':d===1?'Due tomorrow':'Due in '+d+' days';}
+function renderTasks(){
+  $('taskList').innerHTML=TASKS.map(function(t,i){return '<div class="task'+(t.done?' done':'')+'"><input type="checkbox" data-task="'+i+'"'+(t.done?' checked':'')+'><span style="flex:1"><span class="t-t">'+t.t+'</span><br><span class="t-m">'+t.m+'</span></span><span class="pill '+(t.done?'g':t.due<0?'r':t.due===0?'a':'n')+'">'+(t.done?'Done':dueLabel(t.due))+'</span></div>';}).join('');
+  document.querySelectorAll('[data-task]').forEach(function(cb){cb.addEventListener('change',function(){var t=TASKS[parseInt(cb.getAttribute('data-task'),10)];t.done=cb.checked;if(t.done)logAct('Task completed: '+t.t);renderAll();toast(t.done?'Task done. Nice.':'Task reopened.');});});}
+$('taskForm').addEventListener('submit',function(ev){ev.preventDefault();var t=$('tkText').value.trim(),err=$('tkErr');
+  if(t.length<4){err.textContent='Please describe the task (at least 4 characters).';err.style.display='block';return;}
+  err.style.display='none';TASKS.unshift({t:t,m:'Manual task',due:parseInt($('tkDue').value,10),done:false});$('tkText').value='';logAct('Task added: '+t);renderAll();toast('Task added.');});
+
+/* add deal */
+$('dlStage').innerHTML=STAGES.map(function(s){return '<option value="'+s.id+'">'+s.label+'</option>';}).join('');
+document.querySelectorAll('[data-adddeal]').forEach(function(b){b.addEventListener('click',function(){$('dealModal').classList.add('open');});});
+$('dlCancel').addEventListener('click',function(){$('dealModal').classList.remove('open');});
+$('dealForm').addEventListener('submit',function(ev){ev.preventDefault();var err=$('dlErr');
+  var co=$('dlCompany').value.trim(),t=$('dlTitle').value.trim(),v=parseFloat($('dlValue').value);
+  if(co.length<2||t.length<3){err.textContent='Please enter a company and a deal title.';err.style.display='block';return;}
+  if(!v||v<=0){err.textContent='Please enter a deal value above zero.';err.style.display='block';return;}
+  err.style.display='none';
+  var st=$('dlStage').value;
+  DEALS.push({co:co,t:t,v:Math.round(v),st:st,close:st==='won'?-1:10});
+  logAct('New deal created: <b>'+co+'</b> — '+t+' ('+money(Math.round(v))+')');
+  $('dealModal').classList.remove('open');$('dealForm').reset();
+  renderAll();showPage('pipeline');toast('Deal added to '+stage(st).label+'.');});
+
+/* add contact */
+$('addContactBtn').addEventListener('click',function(){$('ctModal').classList.add('open');});
+$('ctCancel').addEventListener('click',function(){$('ctModal').classList.remove('open');});
+$('ctForm').addEventListener('submit',function(ev){ev.preventDefault();var err=$('ctErr');
+  var n=$('ctName').value.trim(),co=$('ctCompany').value.trim(),em=$('ctEmail').value.trim();
+  if(n.length<2||co.length<2){err.textContent='Please enter a name and company.';err.style.display='block';return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent='Please enter a valid email address.';err.style.display='block';return;}
+  err.style.display='none';CONTACTS.push({name:n,co:co,email:em,status:'Lead'});
+  $('ctModal').classList.remove('open');$('ctForm').reset();renderAll();toast('Contact added: '+n+'.');});
+
+function renderAll(){renderDash();renderBoard();renderContacts();renderTasks();}
+renderAll();
+})();
+</script>
+</body>
+</html>
